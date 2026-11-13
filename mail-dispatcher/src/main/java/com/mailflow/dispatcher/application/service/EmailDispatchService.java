@@ -1,20 +1,23 @@
 package com.mailflow.dispatcher.application.service;
 
+import java.util.UUID;
+
 import org.springframework.stereotype.Service;
 
-import com.mailflow.dispatcher.application.port.EmailSender;
-import com.mailflow.dispatcher.domain.EmailMessage;
+import com.mailflow.dispatcher.application.dto.EmailDispatchRequest;
+import com.mailflow.dispatcher.application.dto.EmailDispatchResponse;
+import com.mailflow.dispatcher.application.dto.EmailDispatchResponse.DispatchStatus;
 
 @Service
 public class EmailDispatchService {
 
-    private final EmailSender emailSender;
+    public EmailDispatchResponse Dispatch(EmailDispatchRequest request) {
+        String dispatchId = UUID.randomUUID().toString();
 
-    public EmailDispatchService(EmailSender emailSender) {
-        this.emailSender = emailSender;
-    }
-
-    public void dispatch(EmailMessage message) {
-        emailSender.send(message);
+        return new EmailDispatchResponse(
+            dispatchId,
+            request.executionId(),
+            DispatchStatus.ACCEPTED
+        );
     }
 }

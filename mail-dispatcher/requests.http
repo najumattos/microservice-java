@@ -1,9 +1,21 @@
 
-POST http://localhost:8080/emails
+### Solicitar um envio de e-mail
+POST http://localhost:8080/api/v1/dispatches
 Content-Type: application/json
 
 {
-    "recipient": "cliente@email.com",
-    "subject": "Relatório mensal",
-    "htmlBody": "<h1>Seu relatório está pronto!</h1>"
+    "executionId": "exec-123",
+    "idempotencyKey": "exec-123",
+    "objectKey": "relationship-anniversary/automation-45/month-01.html",
+    "subject": "Nosso primeiro mês",
+    "recipients": [
+        {
+            "recipientId": "recipient-1",
+            "email": "pessoa1@example.com"
+        },
+        {
+            "recipientId": "recipient-2",
+            "email": "pessoa2@example.com"
+        }
+    ]
 }
