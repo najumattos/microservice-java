@@ -1,0 +1,9 @@
+
+POST http://localhost:8080/emails
+Content-Type: application/json
+
+{
+    "recipient": "cliente@email.com",
+    "subject": "Relatório mensal",
+    "htmlBody": "<h1>Seu relatório está pronto!</h1>"
+}
