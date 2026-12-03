@@ -2,7 +2,7 @@ package com.mailflow.dispatcher.infrastructure.email;
 
 import org.springframework.stereotype.Component;
 
-import com.mailflow.dispatcher.application.port.EmailSender;
+import com.mailflow.dispatcher.application.port.outgoing.EmailSender;
 import com.mailflow.dispatcher.domain.EmailMessage;
 
 @Component
