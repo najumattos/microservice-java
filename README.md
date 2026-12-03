@@ -1,42 +1,73 @@
-# microservice-java
+# Mail Flow
 
-1. O Mail Generator gera o arquivo HTML personalizado.
-2. O arquivo é armazenado em um bucket na nuvem.
-3. Quando chegar a data programada, o Mail Dispatcher recupera o HTML do bucket.
-4. O Dispatcher envia o conteúdo utilizando um serviço de entrega de e-mails.
-5. O resultado do envio é registrado no histórico.
+Projeto de estudo de uma solução para gerar e despachar e-mails personalizados. O repositório contém dois serviços Spring Boot independentes: `mail-generator` e `mail-dispatcher`.
 
-## Techs
+> **Status:** estrutura inicial em desenvolvimento.
 
-- Azure Blob Storage: armazenar os arquivos HTML gerados pelo Mail Generator.
-- Azure Communication Services Email (ACS Email): realizar o envio.
-- Mail Dispatcher: buscar o HTML no Blob Storage e enviá-lo pelo ACS.
-- Mail Generator: controlar as automações, gerar o HTML, armazená-lo e solicitar o envio ao Dispatcher.
+## Tecnologias
 
-## Implementação
+- Java 21
+- Spring Boot 4.1.2
+- Maven Wrapper em cada serviço
+- Spring MVC e Bean Validation no Dispatcher
+- Thymeleaf e Spring MVC no Generator
+- Azure Blob Storage e Azure Communication Services Email como integrações planejadas
 
-1. Definir os contratos entre Generator e Dispatcher.
-2. Criar as interfaces de armazenamento e envio.
-3. Implementar e testar o armazenamento localmente, sem depender da Azure.
-4. Substituir a implementação local pelo Azure Blob Storage.
-5. Integrar o ACS Email.
-6. Testar o fluxo completo.
+## API do Dispatcher
 
-## **Estados do processamento**
+### Solicitar um envio
 
+```http
+POST http://localhost:8080/api/v1/dispatches
+Content-Type: application/json
 
+{
+  "executionId": "exec-123",
+  "idempotencyKey": "exec-123",
+  "objectKey": "relationship-anniversary/automation-45/month-01.html",
+  "subject": "Nosso primeiro mês",
+  "recipients": [
+    {
+      "recipientId": "recipient-1",
+      "email": "pessoa1@example.com"
+    },
+    {
+      "recipientId": "recipient-2",
+      "email": "pessoa2@example.com"
+    }
+  ]
+}
+```
 
-| Estado         | Significado                                     |
-| -------------- | ----------------------------------------------- |
-| `ACCEPTED`   | Solicitação recebida pelo Dispatcher.         |
-| `PROCESSING` | HTML sendo recuperado e e-mails sendo enviados. |
-| `COMPLETED`  | Todos os destinatários foram processados.      |
-| `SENT`       | E-mail enviado para aquele destinatário.       |
-| `FAILED`     | Falha no envio para aquele destinatário.       |
+Resposta atual (`202 Accepted`):
 
-`COMPLETED` não significa necessariamente que todos foram enviados com sucesso. Significa que o processamento terminou.
+```json
+{
+  "dispatchId": "<uuid gerado>",
+  "executionId": "exec-123",
+  "status": "ACCEPTED"
+}
+```
 
+## Estados de processamento
 
-## 
+O domínio do Dispatcher define os estados da solicitação:
 
-Inicie o Mail Dispatcher com `<span>mvnw.cmd spring-boot:run</span>`
+| Estado | Significado |
+| --- | --- |
+| `ACCEPTED` | Solicitação recebida. |
+| `PROCESSING` | Processamento em andamento. |
+| `COMPLETED` | Processamento finalizado, mesmo que alguma entrega individual tenha falhado. |
+| `FAILED` | Solicitação de processamento falhou. |
+
+Para cada destinatário, o domínio define `PENDING`, `SENT` e `FAILED`. Esses estados estão modelados.
+
+## Estrutura do repositório
+
+```text
+mail-dispatcher/   API de solicitação de envio e domínio de despacho
+mail-generator/    Serviço planejado para gerar e agendar e-mails
+```
+
+Cada pasta possui seu próprio `pom.xml`, wrapper Maven, configuração `application.yaml` e classe de inicialização.
+
